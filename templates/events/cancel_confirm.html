@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Cancel Registration - WebinarHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow border-0" style="border-radius: 1rem;">
+                <div class="card-header bg-danger text-white text-center py-4 border-0"
+                    style="border-radius: 1rem 1rem 0 0;">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Cancel Registration
+                    </h4>
+                </div>
+                <div class="card-body p-4 bg-dark text-light text-center" style="border-radius: 0 0 1rem 1rem;">
+                    <p class="fs-5 mb-4">Are you sure you want to cancel your registration for the event:</p>
+                    <h5 class="text-gradient fw-bold mb-4"
+                        style="background: linear-gradient(135deg, #f6d365, #fda085); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        {{ registration.event.title }}</h5>
+
+                    <div
+                        class="alert alert-warning small text-start mb-4 d-flex gap-2 bg-warning bg-opacity-10 text-warning border-0">
+                        <i class="bi bi-info-circle mt-1"></i>
+                        <div>Cancelling your registration cannot be undone. You will lose access to the event updates
+                            and recordings.</div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn btn-danger btn-lg fw-bold border-0"
+                                style="background: #ff6b6b;">
+                                Yes, Cancel Registration
+                            </button>
+                            <a href="{% url 'event_detail' registration.event.pk %}"
+                                class="btn btn-outline-secondary text-white">
+                                No, Keep My Registration
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

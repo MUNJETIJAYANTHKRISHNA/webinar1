@@ -1,0 +1,93 @@
+TOTAL REGISTRATIONS: 10
+================================================================================
+
+ID:              10
+Participant:     jayanthkrishn@gmail.com (User ID: 6)
+Event:           Building AI-Powered Web Applications with Django (Event ID: 6)
+Status:          confirmed
+Registered At:   2026-02-22 18:16:09.407622+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              9
+Participant:     jayanthkrishna@gmail.com (User ID: 4)
+Event:           Test (Event ID: 5)
+Status:          confirmed
+Registered At:   2026-02-22 18:02:14.907131+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              8
+Participant:     testadmin (User ID: 5)
+Event:           Test (Event ID: 5)
+Status:          confirmed
+Registered At:   2026-02-22 14:13:24.643532+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              7
+Participant:     jayanthkrishna@gmail.com (User ID: 4)
+Event:           Bootstrap 5 & UI/UX Workshop (Event ID: 2)
+Status:          cancelled
+Registered At:   2026-02-22 05:06:04.173332+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              6
+Participant:     student1 (User ID: 3)
+Event:           Django for Beginners: Build Your First Web App (Event ID: 4)
+Status:          cancelled
+Registered At:   2026-02-22 05:01:47.643071+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              5
+Participant:     jayanthkrishna@gmail.com (User ID: 4)
+Event:           Introduction to Django REST Framework (Event ID: 1)
+Status:          confirmed
+Registered At:   2026-02-22 04:58:47.740277+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              4
+Participant:     jayanthkrishna@gmail.com (User ID: 4)
+Event:           Django for Beginners: Build Your First Web App (Event ID: 4)
+Status:          confirmed
+Registered At:   2026-02-22 04:02:06.728757+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              3
+Participant:     jayanthkrishnam@gmail.com (User ID: 1)
+Event:           Introduction to Django REST Framework (Event ID: 1)
+Status:          cancelled
+Registered At:   2026-02-22 03:37:58.454307+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              2
+Participant:     jayanthkrishnam@gmail.com (User ID: 1)
+Event:           Bootstrap 5 & UI/UX Workshop (Event ID: 2)
+Status:          cancelled
+Registered At:   2026-02-22 03:25:41.611695+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------
+ID:              1
+Participant:     student1 (User ID: 3)
+Event:           Bootstrap 5 & UI/UX Workshop (Event ID: 2)
+Status:          cancelled
+Registered At:   2026-02-22 03:18:28.059348+00:00
+Rating:          N/A
+Feedback:        N/A
+Cert Issued:     False
+--------------------------------------------------------------------------------

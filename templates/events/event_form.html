@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Event – WebinarHub{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:760px;">
+    <div class="page-header">
+        <h1 class="page-title">{{ action }} Event</h1>
+        <p class="page-subtitle">Fill in the details below to {% if action == 'Create' %}publish a new{% else %}update
+            this{% endif %} event.</p>
+    </div>
+    <div class="card p-4">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Event Title *</label>
+                    {{ form.title }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Type</label>
+                    {{ form.event_type }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    {{ form.status }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Start Date & Time *</label>
+                    {{ form.start_datetime }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">End Date & Time *</label>
+                    {{ form.end_datetime }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Max Participants</label>
+                    {{ form.max_participants }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Meeting Link</label>
+                    {{ form.meeting_link }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Description *</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Tags</label>
+                    {{ form.tags }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Thumbnail</label>
+                    {{ form.thumbnail }}
+                </div>
+                <div class="col-md-6 d-flex align-items-center gap-3">
+                    <div class="form-check form-switch">
+                        {{ form.is_free }}
+                        <label class="form-check-label text-muted">Free Event</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Price (₹)</label>
+                    {{ form.price }}
+                </div>
+                {% if form.errors %}
+                <div class="col-12">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger mb-2">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in form %}
+                    {% if field.errors %}
+                    <div class="alert alert-danger px-3 py-2 small mb-2 text-start">
+                        <strong>{{ field.label }}:</strong> {{ field.errors|striptags }}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="col-12 d-flex gap-3 mt-2">
+                    <button type="submit" class="btn btn-primary px-5">
+                        <i class="bi bi-save me-2"></i>{{ action }} Event
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

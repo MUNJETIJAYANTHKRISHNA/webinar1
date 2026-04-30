@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}All Registrations | WebinarHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page header ─────────────────────────────────────────── */
+    .page-hero {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        padding: 2.5rem 0 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-hero h1 {
+        color: #fff;
+        font-weight: 800;
+        font-size: 2rem;
+    }
+
+    .page-hero p {
+        color: rgba(255, 255, 255, .65);
+    }
+
+    /* ── Stat cards ──────────────────────────────────────────── */
+    .stat-card {
+        background: rgba(255, 255, 255, .06);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 14px;
+        padding: 1.2rem 1.5rem;
+        text-align: center;
+        transition: transform .2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .stat-card .stat-num {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .stat-card .stat-label {
+        font-size: .8rem;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        opacity: .7;
+        margin-top: .3rem;
+    }
+
+    .stat-total .stat-num {
+        color: #60a5fa;
+    }
+
+    .stat-conf .stat-num {
+        color: #34d399;
+    }
+
+    .stat-cancel .stat-num {
+        color: #f87171;
+    }
+
+    .stat-attend .stat-num {
+        color: #fbbf24;
+    }
+
+    .stat-pend .stat-num {
+        color: #a78bfa;
+    }
+
+    /* ── Filter bar ──────────────────────────────────────────── */
+    .filter-bar {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, .06);
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* ── Table card ──────────────────────────────────────────── */
+    .table-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, .06);
+        overflow: hidden;
+    }
+
+    .table-card .table {
+        margin-bottom: 0;
+        font-size: .92rem;
+    }
+
+    .table-card thead {
+        background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    }
+
+    .table-card thead th {
+        color: #fff;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: .78rem;
+        letter-spacing: .5px;
+        padding: .9rem 1rem;
+        border: none;
+        white-space: nowrap;
+    }
+
+    .table-card tbody td {
+        vertical-align: middle;
+        padding: .85rem 1rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table-card tbody tr {
+        transition: background .15s;
+    }
+
+    .table-card tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    /* ── Status badges ───────────────────────────────────────── */
+    .badge-confirmed {
+        background: linear-gradient(135deg, #059669, #34d399);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .badge-cancelled {
+        background: linear-gradient(135deg, #dc2626, #f87171);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .badge-attended {
+        background: linear-gradient(135deg, #d97706, #fbbf24);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .badge-pending {
+        background: linear-gradient(135deg, #7c3aed, #a78bfa);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    /* ── Participant avatar ──────────────────────────────────── */
+    .participant-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: #fff;
+        font-weight: 700;
+        font-size: .8rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    /* ── Cert icon ───────────────────────────────────────────── */
+    .cert-yes {
+        color: #059669;
+    }
+
+    .cert-no {
+        color: #cbd5e1;
+    }
+
+    /* ── Empty state ─────────────────────────────────────────── */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────────── -->
+<section class="page-hero">
+    <div class="container">
+        <div class="row align-items-end">
+            <div class="col-lg-6">
+                <h1><i class="bi bi-people-fill me-2"></i>Student Event Registrations</h1>
+                <p class="mb-0">Complete list of every student registration across all events.</p>
+            </div>
+
+            <!-- Stat cards -->
+            <div class="col-lg-6">
+                <div class="row g-2 justify-content-end">
+                    <div class="col-auto">
+                        <div class="stat-card stat-total">
+                            <div class="stat-num">{{ total }}</div>
+                            <div class="stat-label text-white">Total</div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="stat-card stat-conf">
+                            <div class="stat-num">{{ confirmed }}</div>
+                            <div class="stat-label text-white">Confirmed</div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="stat-card stat-cancel">
+                            <div class="stat-num">{{ cancelled }}</div>
+                            <div class="stat-label text-white">Cancelled</div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="stat-card stat-attend">
+                            <div class="stat-num">{{ attended }}</div>
+                            <div class="stat-label text-white">Attended</div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="stat-card stat-pend">
+                            <div class="stat-num">{{ pending }}</div>
+                            <div class="stat-label text-white">Pending</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Filters ──────────────────────────────────────────── -->
+<div class="container">
+    <div class="filter-bar">
+        <form method="get" class="row g-3 align-items-end">
+            <!-- Search -->
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label fw-600 small text-muted">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="q" value="{{ query }}"
+                        placeholder="Participant name or event title…">
+                </div>
+            </div>
+
+            <!-- Status filter -->
+            <div class="col-lg-2 col-md-3">
+                <label class="form-label fw-600 small text-muted">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="confirmed" {% if selected_status=='confirmed' %}selected{% endif %}>Confirmed
+                    </option>
+                    <option value="cancelled" {% if selected_status=='cancelled' %}selected{% endif %}>Cancelled
+                    </option>
+                    <option value="attended" {% if selected_status=='attended' %}selected{% endif %}>Attended</option>
+                    <option value="pending" {% if selected_status=='pending' %}selected{% endif %}>Pending</option>
+                </select>
+            </div>
+
+            <!-- Event filter -->
+            <div class="col-lg-3 col-md-3">
+                <label class="form-label fw-600 small text-muted">Event</label>
+                <select name="event" class="form-select">
+                    <option value="">All Events</option>
+                    {% for e in events %}
+                    <option value="{{ e.id }}" {% if selected_event==e.id|stringformat:"d" %}selected{% endif %}>
+                        {{ e.title|truncatechars:40 }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-3 col-md-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+                <a href="{% url 'registration_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── Table ──────────────────────────────────────────── -->
+    <div class="table-card mb-5">
+        {% if registrations %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="registrationTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Event</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Registered At</th>
+                        <th>Rating</th>
+                        <th>Certificate</th>
+                        <th>Feedback</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in registrations %}
+                    <tr>
+                        <td class="fw-600 text-muted">{{ reg.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="participant-avatar">
+                                    {{ reg.participant.first_name|first|upper|default:"U" }}{{
+                                    reg.participant.last_name|first|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-600">{{ reg.participant.first_name|default:"—" }} {{
+                                        reg.participant.last_name|default:"" }}</div>
+                                    <small class="text-muted">@{{ reg.participant.username }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><small>{{ reg.participant.email|default:"—" }}</small></td>
+                        <td>
+                            <a href="{% url 'event_detail' reg.event.pk %}" class="text-decoration-none fw-500">
+                                {{ reg.event.title|truncatechars:35 }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ reg.event.event_type|default:'secondary' }}
+                {% if reg.event.event_type == 'webinar' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">
+                                {{ reg.event.get_event_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ reg.status }} rounded-pill px-3 py-1">
+                                {{ reg.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <small>
+                                <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                {{ reg.registered_at|date:"d M Y" }}<br>
+                                <i class="bi bi-clock me-1 text-muted"></i>
+                                {{ reg.registered_at|time:"h:i A" }}
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            {% if reg.rating %}
+                            {% for i in "12345" %}
+                            {% if forloop.counter <= reg.rating %} <i class="bi bi-star-fill text-warning"
+                                style="font-size:.75rem"></i>
+                                {% else %}
+                                <i class="bi bi-star text-muted" style="font-size:.75rem"></i>
+                                {% endif %}
+                                {% endfor %}
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if reg.certificate_issued %}
+                            <i class="bi bi-patch-check-fill cert-yes fs-5" title="Issued"></i>
+                            {% else %}
+                            <i class="bi bi-patch-check cert-no fs-5" title="Not issued"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if reg.feedback %}
+                            <span data-bs-toggle="tooltip" title="{{ reg.feedback }}">
+                                {{ reg.feedback|truncatechars:30 }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No registrations found</h5>
+            <p>Try adjusting your filters or search query.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Enable Bootstrap tooltips
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+        new bootstrap.Tooltip(el);
+    });
+</script>
+{% endblock %}

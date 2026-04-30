@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Complete Payment - WebinarHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow border-0" style="border-radius: 1rem; overflow: hidden;">
+                <div class="card-header bg-primary text-white text-center py-4 border-0">
+                    <h3 class="mb-0 fw-bold">Secure Payment</h3>
+                    <p class="mb-0 text-white-50 small mt-1">Complete your registration for the event</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-dark text-light">
+                    <!-- Event Details -->
+                    <div class="payment-summary mb-4 p-4 rounded-3 text-center"
+                        style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+                        <span class="badge bg-primary mb-2">Order Summary</span>
+                        <h4 class="mb-1 text-white">{{ event.title }}</h4>
+                        <!-- To make the UI friendly, I'll extract date/time layout correctly -->
+                        <div class="text-white-50 small mb-3">
+                            <i class="bi bi-calendar3 me-1"></i> {{ event.start_datetime|date:"M d, Y" }}
+                        </div>
+
+                        <div
+                            class="d-flex justify-content-between align-items-center border-top border-secondary pt-3 mt-2">
+                            <span class="text-white fw-bold">Total Amount Payable:</span>
+                            <span class="fs-4 fw-black text-gradient" style="color:#ffc107;">₹{{ event.price }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Options Tabs -->
+                    <ul class="nav nav-pills mb-4 justify-content-center" id="paymentTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="qr-tab" data-bs-toggle="pill" data-bs-target="#qr-pane"
+                                type="button" role="tab">
+                                <i class="bi bi-qr-code me-1"></i> QR Code
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="upi-tab" data-bs-toggle="pill" data-bs-target="#upi-pane"
+                                type="button" role="tab">
+                                <i class="bi bi-phone me-1"></i> UPI App
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="netbanking-tab" data-bs-toggle="pill"
+                                data-bs-target="#netbanking-pane" type="button" role="tab">
+                                <i class="bi bi-bank me-1"></i> Netbanking
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content border-bottom border-secondary pb-4 mb-4" id="paymentTabContent">
+
+                        <!-- QR Code Pane -->
+                        <div class="tab-pane fade show active text-center" id="qr-pane" role="tabpanel">
+                            <h6 class="mb-3 text-white">Scan with any UPI App (GPay, PhonePe, Paytm)</h6>
+                            <div class="qr-code-wrapper bg-white p-3 rounded-4 d-inline-block shadow-sm">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa={{ upi_id }}&pn=WebinarHub&am={{ event.price }}&cu=INR"
+                                    alt="UPI QR Code" class="img-fluid rounded" />
+                            </div>
+                            <div class="text-white-50 small mt-2">Will expire in 10:00 minutes</div>
+                        </div>
+
+                        <!-- UPI ID Pane -->
+                        <div class="tab-pane fade" id="upi-pane" role="tabpanel">
+                            <h6 class="mb-3 text-white text-center">Pay directly to our secure UPI ID</h6>
+                            <div class="p-4 rounded-3 text-center"
+                                style="background: rgba(108, 99, 255, 0.1); border: 1px solid rgba(108, 99, 255, 0.2);">
+                                <div class="fs-5 fw-bold text-primary mb-3">{{ upi_id }}</div>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary"
+                                        onclick="navigator.clipboard.writeText('{{ upi_id }}'); alert('UPI ID copied to clipboard!');"
+                                        type="button">
+                                        <i class="bi bi-clipboard me-2"></i>Copy UPI ID
+                                    </button>
+                                    <a href="upi://pay?pa={{ upi_id }}&pn=WebinarHub&am={{ event.price }}&cu=INR"
+                                        class="btn btn-primary d-md-none">
+                                        <i class="bi bi-phone me-2"></i>Open UPI App
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Netbanking Pane -->
+                        <div class="tab-pane fade" id="netbanking-pane" role="tabpanel">
+                            <h6 class="mb-3 text-white text-center">Select your preferred bank</h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="bank" id="sbi" autocomplete="off"
+                                        checked>
+                                    <label class="btn btn-outline-secondary w-100 text-start" for="sbi">SBI</label>
+                                </div>
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="bank" id="hdfc" autocomplete="off">
+                                    <label class="btn btn-outline-secondary w-100 text-start" for="hdfc">HDFC
+                                        Bank</label>
+                                </div>
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="bank" id="icici" autocomplete="off">
+                                    <label class="btn btn-outline-secondary w-100 text-start" for="icici">ICICI
+                                        Bank</label>
+                                </div>
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="bank" id="axis" autocomplete="off">
+                                    <label class="btn btn-outline-secondary w-100 text-start" for="axis">Axis
+                                        Bank</label>
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <select class="form-select bg-dark text-light border-secondary">
+                                        <option selected disabled>Other Banks (Search)</option>
+                                        <option value="1">Punjab National Bank</option>
+                                        <option value="2">Bank of Baroda</option>
+                                        <option value="3">Kotak Mahindra Bank</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Simulation Form -->
+                    <form method="POST" action="{% url 'register_event' event.pk %}">
+                        {% csrf_token %}
+                        <!-- Note to user: make sure amount matches -->
+                        <div
+                            class="alert alert-warning small text-center rounded-3 border-0 bg-warning bg-opacity-10 text-warning d-flex gap-2">
+                            <i class="bi bi-info-circle-fill mt-1"></i>
+                            <div class="text-start">Ensure you process the exact amount of <b>₹{{ event.price }}</b>.
+                                Registration will auto-confirm upon successful completion.</div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit"
+                                class="btn btn-primary btn-lg fw-bold shadow position-relative overflow-hidden"
+                                onclick="this.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\' role=\'status\' aria-hidden=\'true\'></span>Processing...'">
+                                <i class="bi bi-shield-check me-2"></i>Confirm & Complete Registration
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a href="{% url 'event_detail' event.pk %}" class="text-white-50 small text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Cancel and go back
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="text-center text-white-50 small mt-4">
+                <i class="bi bi-shield-lock me-1"></i> SECURE UPI CHECKOUT ENCRYPTED VIA WEBINARHUB
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-gradient {
+        background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .nav-pills .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .nav-pills .nav-link:hover {
+        color: rgba(255, 255, 255, 1);
+    }
+
+    .nav-pills .nav-link.active {
+        color: #fff;
+    }
+</style>
+{% endblock %}

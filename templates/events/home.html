@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}WebinarHub - Learn, Connect, Grow{% endblock %}
+
+{% block content %}
+<!-- ── Hero with Particle Canvas ─────────────────── -->
+<section class="hero" id="heroSection">
+
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="mb-3">
+                    <span class="hero-pill">
+                        <span class="hero-pill-dot"></span>
+                        PS24 Webinar Management System
+                    </span>
+                </div>
+                <h1 class="hero-title">
+                    Host &amp; Attend<br>
+                    <span class="gradient-text">World-Class</span><br>
+                    <span class="gradient-text-2">Webinars</span>
+                </h1>
+                <p class="hero-subtitle mt-4 mb-5">
+                    Schedule events, manage registrations, and access session recordings &mdash;
+                    all in one powerful platform built with Django.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'event_list' %}" class="btn-hero-primary">
+                        <i class="bi bi-calendar-event me-2"></i>Browse Events
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn-hero-secondary">
+                        <i class="bi bi-person-plus me-2"></i>Get Started Free
+                    </a>
+                    {% else %}
+                    <a href="{% url 'dashboard' %}" class="btn-hero-secondary">
+                        <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                    </a>
+                    {% endif %}
+                </div>
+                <!-- Trust badges -->
+                <div class="hero-badges mt-5">
+                    <div class="hero-badge"><i class="bi bi-shield-check"></i> Secure</div>
+                    <div class="hero-badge"><i class="bi bi-lightning"></i> Fast</div>
+                    <div class="hero-badge"><i class="bi bi-people"></i> Multi-role</div>
+                    <div class="hero-badge"><i class="bi bi-play-circle"></i> Recordings</div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-flex justify-content-center align-items-center">
+                <div class="hero-graphic">
+                    <div class="hero-card-float hero-card-1">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="hcard-icon" style="background:rgba(108,99,255,.2);color:#6c63ff;"><i
+                                    class="bi bi-calendar-check"></i></div>
+                            <div>
+                                <div class="fw-700 small">Django REST Framework</div>
+                                <div style="font-size:.72rem;color:#6c757d;">Upcoming Webinar &bull; 80 seats</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-card-float hero-card-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="hcard-icon" style="background:rgba(0,212,170,.2);color:#00d4aa;"><i
+                                    class="bi bi-people-fill"></i></div>
+                            <div>
+                                <div class="fw-700 small">142 Participants</div>
+                                <div style="font-size:.72rem;color:#6c757d;">Joined this month</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-card-float hero-card-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="hcard-icon" style="background:rgba(255,107,107,.2);color:#ff6b6b;"><i
+                                    class="bi bi-star-fill"></i></div>
+                            <div>
+                                <div class="fw-700 small">4.9 / 5.0 Rating</div>
+                                <div style="font-size:.72rem;color:#6c757d;">From 280+ reviews</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- New PFSD Floating Bubble -->
+                    <div class="hero-card-float hero-card-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-rocket-takeoff-fill"></i> PFSD
+                    </div>
+                    <div class="hero-main-visual">
+                        <div class="hero-visual-inner">
+                            <span style="font-size:4.5rem;">🎓</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row g-4 mt-4">
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-icon purple mx-auto"><i class="bi bi-calendar-check"></i></div>
+                    <div class="stat-number">{{ stats.total_events }}</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-icon teal mx-auto"><i class="bi bi-people"></i></div>
+                    <div class="stat-number">{{ stats.total_users }}</div>
+                    <div class="stat-label">Participants</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <div class="stat-icon blue mx-auto"><i class="bi bi-play-circle"></i></div>
+                    <div class="stat-number">{{ stats.total_recordings }}</div>
+                    <div class="stat-label">Recordings</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Upcoming Events ─────────────────────────────── -->
+{% if upcoming_events %}
+<section class="py-5" style="background:var(--bg-dark);">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div>
+                <h2 class="section-title">Upcoming Events</h2>
+                <div class="section-divider"></div>
+            </div>
+            <a href="{% url 'event_list' %}" class="btn btn-outline-primary">View All <i
+                    class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for event in upcoming_events %}
+            <div class="col-md-6 col-lg-4">
+                <div class="event-card">
+                    <div class="event-card-img">
+                        {% if event.thumbnail %}
+                        <img src="{{ event.thumbnail.url }}" alt="{{ event.title }}" />
+                        {% else %}
+                        <div class="event-card-img-placeholder">
+                            {% if event.event_type == "webinar" %}&#127897;{% else %}&#128295;{% endif %}
+                        </div>
+                        {% endif %}
+                        <span class="event-type-badge badge-{{ event.event_type }}">{{ event.get_event_type_display }}</span>
+                    </div>
+                    <div class="event-card-body">
+                        <h5 class="event-title">{{ event.title }}</h5>
+                        <div class="event-meta">
+                            <span><i class="bi bi-calendar3"></i>{{ event.start_datetime|date:"M d, Y" }}</span>
+                            <span><i class="bi bi-clock"></i>{{ event.start_datetime|time:"g:i A" }}</span>
+                            <span><i class="bi bi-person-fill"></i>{{ event.organizer.get_full_name|default:event.organizer.username }}</span>
+                        </div>
+                        <div data-seats="{{ event.max_participants }}" data-filled="{{ event.registered_count }}"
+                            class="mb-2">
+                            <div class="seats-bar">
+                                <div class="seats-fill"
+                                    style="width:{% widthratio event.registered_count event.max_participants 100 %}%">
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ event.seats_available }} seats left</small>
+                        </div>
+                    </div>
+                    <div class="event-footer">
+                        <span class="status-badge status-{{ event.status }}">{{ event.get_status_display }}</span>
+                        <a href="{% url 'event_detail' event.pk %}" class="btn btn-primary btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── Features ─────────────────────────────────────── -->
+<section class="py-5" style="background:var(--bg-card);">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2 class="section-title">Everything You Need</h2>
+            <div class="section-divider mx-auto"></div>
+        </div>
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="stat-card h-100 feature-card">
+                    <div class="stat-icon purple"><i class="bi bi-calendar-plus"></i></div>
+                    <h5 class="fw-700 mt-3">Event Scheduling</h5>
+                    <p class="text-muted small mt-2">Create and manage webinars and workshops with full control over
+                        date, time, capacity and meeting links.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card h-100 feature-card">
+                    <div class="stat-icon teal"><i class="bi bi-person-check"></i></div>
+                    <h5 class="fw-700 mt-3">Registration Management</h5>
+                    <p class="text-muted small mt-2">One-click registration, live seat tracking, cancellation, ratings
+                        and feedback &mdash; fully automated.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card h-100 feature-card">
+                    <div class="stat-icon blue"><i class="bi bi-play-circle"></i></div>
+                    <h5 class="fw-700 mt-3">Session Recordings</h5>
+                    <p class="text-muted small mt-2">Upload and manage session recordings so registered participants can
+                        revisit content anytime.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}

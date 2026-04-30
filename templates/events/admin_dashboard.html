@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard – WebinarHub{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header d-flex justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 class="page-title">Admin Dashboard</h1>
+                <p class="page-subtitle">Welcome back, {{ user.first_name|default:user.username }} 👋</p>
+            </div>
+            <a href="{% url 'event_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>New Event
+            </a>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="bi bi-calendar-event"></i></div>
+                    <div class="stat-number">{{ total_events }}</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon teal"><i class="bi bi-calendar-check"></i></div>
+                    <div class="stat-number">{{ upcoming_events_count }}</div>
+                    <div class="stat-label">Upcoming</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+                    <div class="stat-number">{{ total_registrations }}</div>
+                    <div class="stat-label">Registrations</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="bi bi-person-fill"></i></div>
+                    <div class="stat-number">{{ total_users }}</div>
+                    <div class="stat-label">Participants</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Recent Events -->
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between">
+                        <span><i class="bi bi-calendar3 me-2"></i>My Recent Events</span>
+                        <a href="{% url 'event_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus"></i></a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for event in recent_events %}
+                                <tr>
+                                    <td class="fw-600">{{ event.title|truncatechars:30 }}</td>
+                                    <td><span class="badge-{{ event.event_type }} event-type-badge"
+                                            style="position:static;">{{ event.get_event_type_display }}</span></td>
+                                    <td class="text-muted small">{{ event.start_datetime|date:"M d" }}</td>
+                                    <td><span class="status-badge status-{{ event.status }}">{{ event.get_status_display }}</span></td>
+                                    <td>
+                                        <a href="{% url 'event_detail' event.pk %}" class="btn btn-sm btn-secondary"><i
+                                                class="bi bi-eye"></i></a>
+                                        <a href="{% url 'event_edit' event.pk %}"
+                                            class="btn btn-sm btn-outline-primary ms-1"><i class="bi bi-pencil"></i></a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No events yet. <a
+                                            href="{% url 'event_create' %}">Create one!</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Registrations -->
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header"><i class="bi bi-person-check me-2"></i>Recent Registrations</div>
+                    <div class="list-group list-group-flush">
+                        {% for reg in recent_registrations %}
+                        <div class="list-group-item" style="background:var(--bg-card);border-color:var(--border);">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="fw-600 small">{{ reg.participant.get_full_name|default:reg.participant.username }}</div>
+                                    <div class="text-muted" style="font-size:.78rem;">{{ reg.event.title|truncatechars:30 }}</div>
+                                </div>
+                                <span class="status-badge status-{{ reg.status }}" style="align-self:flex-start;">{{ reg.get_status_display }}</span>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-muted py-4">No registrations yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="row g-3 mt-2">
+            <div class="col-12">
+                <div class="card p-4">
+                    <h6 class="fw-700 mb-3"><i class="bi bi-lightning me-2 text-gradient"></i>Quick Actions</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'event_create' %}" class="btn btn-outline-primary btn-sm"><i
+                                class="bi bi-plus me-1"></i>Create Event</a>
+                        <a href="{% url 'event_list' %}" class="btn btn-outline-primary btn-sm"><i
+                                class="bi bi-list me-1"></i>All Events</a>
+                        <a href="/admin/" class="btn btn-secondary btn-sm"><i class="bi bi-shield me-1"></i>Admin
+                            Panel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

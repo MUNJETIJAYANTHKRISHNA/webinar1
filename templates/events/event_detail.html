@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }} – WebinarHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Thumbnail -->
+            {% if event.thumbnail %}
+            <img src="{{ event.thumbnail.url }}" alt="{{ event.title }}" class="img-fluid rounded-xl w-100 mb-4"
+                style="max-height:350px;object-fit:cover;">
+            {% else %}
+            <div class="rounded-xl d-flex align-items-center justify-content-center mb-4"
+                style="height:250px;background:linear-gradient(135deg,#1e2035,#2d2f50);font-size:6rem;">
+                {% if event.event_type == 'webinar' %}🎙{% else %}🛠{% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Title & Badges -->
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="event-type-badge badge-{{ event.event_type }}" style="position:static;">{{
+                    event.get_event_type_display }}</span>
+                <span class="status-badge status-{{ event.status }}">{{ event.get_status_display }}</span>
+                {% if event.is_free %}<span class="badge bg-success">Free</span>
+                {% else %}<span class="badge" style="background:rgba(255,193,7,.2);color:#ffc107;">₹{{ event.price
+                    }}</span>{% endif %}
+            </div>
+
+            <h1 class="fw-800 mb-3">{{ event.title }}</h1>
+            <p class="text-muted mb-4">{{ event.description }}</p>
+
+            <!-- Tags -->
+            {% if tags %}
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <i class="bi bi-tags text-muted"></i>
+                {% for tag in tags %}
+                <span class="badge" style="background:rgba(108,99,255,.15);color:#6c63ff;">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Recordings -->
+            {% if recordings %}
+            <div class="card mt-4">
+                <div class="card-header"><i class="bi bi-play-circle me-2 text-gradient"></i>Session Recordings</div>
+                <div class="card-body">
+                    {% for rec in recordings %}
+                    <div class="d-flex justify-content-between align-items-center py-3 border-bottom border-secondary">
+                        <div>
+                            <h6 class="fw-600 mb-0">{{ rec.title }}</h6>
+                            <small class="text-muted">{{ rec.duration_minutes }} min | {{ rec.view_count }}
+                                views</small>
+                        </div>
+                        {% if rec.video_url %}
+                        <a href="{{ rec.video_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-play-fill"></i> Watch
+                        </a>
+                        {% endif %}
+                        {% if rec.video_file %}
+                        <a href="{{ rec.video_file.url }}" target="_blank"
+                            class="btn btn-sm btn-outline-secondary ms-1">
+                            <i class="bi bi-download"></i> Video
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Admin Actions -->
+            {% if user.is_authenticated %}
+            {% if user.profile.is_admin %}
+            {% if event.organizer == user %}
+            <div class="d-flex gap-2 mt-4 flex-wrap pb-4">
+                <a href="{% url 'event_edit' event.pk %}" class="btn btn-outline-primary shadow-sm"><i
+                        class="bi bi-pencil me-1"></i>Edit</a>
+                <a href="{% url 'add_recording' event.pk %}" class="btn btn-primary shadow-sm"><i
+                        class="bi bi-cloud-upload me-1"></i>Add Recording</a>
+                <a href="{% url 'event_delete' event.pk %}" class="btn btn-outline-danger shadow-sm"><i
+                        class="bi bi-trash me-1"></i>Delete</a>
+            </div>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="sidebar-card sticky-top" style="top:90px;">
+                <!-- Registration CTA -->
+                <h5 class="fw-700 mb-4">Registration</h5>
+
+                <!-- Info Grid -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                        <span class="text-muted"><i class="bi bi-calendar3 me-2"></i>Date</span>
+                        <strong>{{ event.start_datetime|date:"M d, Y" }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                        <span class="text-muted"><i class="bi bi-clock me-2"></i>Time</span>
+                        <strong>{{ event.start_datetime|time:"g:i A" }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                        <span class="text-muted"><i class="bi bi-hourglass me-2"></i>Duration</span>
+                        <strong>{{ event.duration_hours }} hrs</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                        <span class="text-muted"><i class="bi bi-people me-2"></i>Seats Filled</span>
+                        <strong>{{ event.registered_count }} / {{ event.max_participants }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        <span class="text-muted"><i class="bi bi-person me-2"></i>Organizer</span>
+                        <strong>{{ event.organizer.get_full_name|default:event.organizer.username }}</strong>
+                    </div>
+                </div>
+
+                <!-- Seats bar -->
+                <div data-seats="{{ event.max_participants }}" data-filled="{{ event.registered_count }}" class="mb-4">
+                    <div class="seats-bar">
+                        <div class="seats-fill"
+                            style="width: {% widthratio event.registered_count event.max_participants 100 %}%;"></div>
+                    </div>
+                    <small class="text-muted mt-1 d-block">{{ event.registered_count }} registered</small>
+                </div>
+
+                <!-- Countdown -->
+                {% if event.is_upcoming %}
+                <div class="text-center mb-4 p-3 rounded-xl" style="background:rgba(108,99,255,.1);">
+                    <div class="text-muted small mb-1">Event starts in</div>
+                    <div class="fw-800 fs-5 text-gradient" data-countdown="{{ event.start_datetime|date:'c' }}"></div>
+                </div>
+                {% endif %}
+
+                <!-- Action Button -->
+                {% if user.is_authenticated %}
+                {% if is_registered %}
+                <div class="alert alert-success text-center">
+                    <i class="bi bi-check-circle me-2"></i>You're Registered!
+                </div>
+                {% if event.meeting_link %}
+                <a href="{{ event.meeting_link }}" target="_blank" class="btn btn-success w-100 mb-2">
+                    <i class="bi bi-camera-video me-2"></i>Join Meeting
+                </a>
+                {% endif %}
+                {% if user_registration.status == 'attended' %}
+                <a href="{% url 'submit_feedback' user_registration.pk %}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-star me-2"></i>Leave Feedback
+                </a>
+                {% endif %}
+                <form method="POST" action="{% url 'cancel_registration' user_registration.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger w-100 btn-sm">Cancel Registration</button>
+                </form>
+                {% elif event.is_full %}
+                <button class="btn btn-secondary w-100" disabled>
+                    <i class="bi bi-x-circle me-2"></i>Fully Booked
+                </button>
+                {% elif event.status == 'upcoming' %}
+                <a href="{% url 'register_event' event.pk %}" class="btn btn-primary w-100">
+                    {% if event.is_free %}
+                    <i class="bi bi-person-plus me-2"></i>Register for Free
+                    {% else %}
+                    <i class="bi bi-credit-card me-2"></i>Pay ₹{{ event.price }} to Register
+                    {% endif %}
+                </a>
+                {% else %}
+                <button class="btn btn-secondary w-100" disabled>Registration Closed</button>
+                {% endif %}
+                {% else %}
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100">
+                    <i class="bi bi-lock me-2"></i>Login to Register
+                </a>
+                <p class="text-center text-muted small mt-2">
+                    <a href="{% url 'register' %}" class="text-gradient">Create an account</a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

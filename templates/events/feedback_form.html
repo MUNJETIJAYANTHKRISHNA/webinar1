@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Feedback – WebinarHub{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2 class="auth-title"><i class="bi bi-star-fill text-gradient me-2"></i>Leave Feedback</h2>
+        <p class="auth-subtitle">{{ registration.event.title }}</p>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Your Rating</label>
+                {{ form.rating }}
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Your Feedback</label>
+                {{ form.feedback }}
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send me-2"></i>Submit Feedback</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
